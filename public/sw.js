@@ -116,7 +116,9 @@ self.addEventListener('fetch', (event) => {
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'PREFETCH_ALL') {
     event.waitUntil(
-      fetch('/api/get-articles')
+      // Daftar RAMPING (tanpa isi artikel penuh): 812 artikel ±6,3 MB -> ±0,35 MB.
+      // Isi lengkap tetap diunduh saat artikelnya dibuka (mode offline per halaman).
+      fetch('/api/get-articles?limit=1000')
         .then(res => res.json())
         .then(articles => {
           caches.open(CACHE_NAME).then(cache => {
