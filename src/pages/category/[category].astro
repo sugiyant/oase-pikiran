@@ -8,25 +8,37 @@ const { category } = Astro.params;
 const db = Astro.locals?.runtime?.env?.DB;
 
 let articles = [];
+let queryError = "";
 
 if (db && category) {
   try {
+    // `SELECT *`, bukan daftar kolom eksplisit: skema D1 live bisa lebih tua
+    // daripada schema/schema.sql, dan menyebut kolom yang tidak ada membuat
+    // query melempar error di dalam try/catch -> halaman tampak "kosong".
     const { results } = await db.prepare(
-      "SELECT slug, title, description, category, published_at FROM articles WHERE status = 'published' AND category = ?1 ORDER BY published_at DESC"
+      "SELECT * FROM articles WHERE status = 'published' AND lower(category) = lower(?1) ORDER BY published_at DESC"
     ).bind(category).all();
     // Adapt D1 rows to match ArticleCard's expected shape (article.data.*)
-    articles = results.map(row => ({
-      slug: row.slug,
-      data: {
-        title: row.title,
-        description: row.description || "",
-        category: row.category,
-        date: new Date(row.published_at),
-        readingTime: Math.max(1, Math.round((row.description || "").split(" ").length / 200))
-      }
-    }));
+    articles = results.map((row) => {
+      const content = (row.content || "").trim();
+      const description =
+        (row.description || "").trim() ||
+        content.replace(/\s+/g, " ").slice(0, 160);
+      const words = content ? content.split(/\s+/).length : 0;
+      return {
+        slug: row.slug,
+        data: {
+          title: row.title,
+          description,
+          category: row.category,
+          date: new Date(row.published_at),
+          readingTime: Math.max(1, Math.round(words / 200)),
+        },
+      };
+    });
   } catch (e) {
-    console.error("Error fetching category articles:", e);
+    queryError = e instanceof Error ? e.message : String(e);
+    console.error("Error fetching category articles:", queryError);
   }
 }
 ---
@@ -36,7 +48,11 @@ if (db && category) {
     <p class="eyebrow">KATEGORI</p>
     <h1 style="text-transform: capitalize;">{category}.</h1>
 
-    {articles.length === 0 ? (
+    {queryError ? (
+      <p style="color: #b3261e; margin-top: 2rem;">
+        Gagal memuat artikel kategori ini. Detail: {queryError}
+      </p>
+    ) : articles.length === 0 ? (
       <p style="color: var(--md-on-surface-variant); margin-top: 2rem;">Belum ada artikel di kategori ini.</p>
     ) : (
       <div class="grid">
