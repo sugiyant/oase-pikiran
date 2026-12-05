@@ -18,6 +18,7 @@ const picked = Array.from(
 );
 
 const quotes = quotesData.quotes;
+const quoteTexts = quotes.map((q) => q.text);
 const dateStr = new Date().toISOString().slice(0, 10);
 function hashString(s) {
   let h = 0;
@@ -323,5 +324,30 @@ function shortMeta(a) {
       .list-meta { grid-column: 2; font-size: 0.75rem; }
     }
   </style>
+
+  <!-- Kutipan harian: teks statis di atas adalah hasil build (cadangan tanpa JS).
+       Skrip di bawah memilih ulang kutipan memakai tanggal WIB pengunjung, supaya
+       blok "SEKILAS HARI INI" benar-benar berganti tiap hari tanpa perlu deploy. -->
+  <script type="application/json" id="oase-quotes" set:html={JSON.stringify(quoteTexts)}></script>
+  <script is:inline>
+    (function () {
+      var dataEl = document.getElementById("oase-quotes");
+      var textEl = document.getElementById("daily-quote-text");
+      if (!dataEl || !textEl) return;
+      try {
+        var arr = JSON.parse(dataEl.textContent);
+        if (!arr || !arr.length) return;
+        // Tanggal menurut WIB (UTC+7), bukan UTC: kutipan berganti pukul 00.00 WIB.
+        var wib = new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+        var h = 0;
+        for (var i = 0; i < wib.length; i++) {
+          h = ((h << 5) - h) + wib.charCodeAt(i);
+          h |= 0;
+        }
+        var idx = Math.abs(h) % arr.length;
+        if (arr[idx]) textEl.textContent = arr[idx];
+      } catch (e) {}
+    })();
+  </script>
 
 </BaseLayout>

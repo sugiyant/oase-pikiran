@@ -9,7 +9,9 @@ export const GET: APIRoute = async (context) => {
   }
 
   try {
-    const { results } = await db.prepare("SELECT slug FROM articles ORDER BY RANDOM() LIMIT 1").all();
+    const { results } = await db
+      .prepare("SELECT slug FROM articles WHERE status = 'published' ORDER BY RANDOM() LIMIT 1")
+      .all();
     if (results && results.length > 0 && results[0].slug) {
       return context.redirect(`/articles/${results[0].slug}`, 302);
     }

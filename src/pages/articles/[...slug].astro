@@ -18,9 +18,9 @@ if (db && slug) {
   article = result;
 }
 
-if (!article) {
-  // Status 404 asli (bukan 302 -> /404): mesin pencari tidak boleh menganggap
-  // tautan rusak sebagai redirect sementara yang sah.
+if (!article || article.status !== "published") {
+  // Artikel draft/tinjauan tidak boleh tampil ke publik: perlakukan seperti
+  // tautan rusak (404 asli, bukan 302), supaya tidak terindeks mesin pencari.
   Astro.response.status = 404;
   Astro.response.headers.set("Cache-Control", "no-store");
   return Astro.rewrite("/404");
