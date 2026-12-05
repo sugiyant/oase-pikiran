@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { makeExcerpt } from "../../lib/excerpt.ts";
 
 export const prerender = false;
 
@@ -26,7 +27,7 @@ const categories = ["mind", "islam", "philosophy", "history", "science", "techno
       <a href={`/articles/${article.slug}`} class="card">
         <span class="category">{article.category}</span>
         <h2>{article.title}</h2>
-        <p>{article.description || article.content?.substring(0, 100) + '...'}</p>
+        <p>{makeExcerpt(article.content, 120)}</p>
       </a>
     ))}
   </div>

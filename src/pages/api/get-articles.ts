@@ -2,6 +2,8 @@ export const prerender = false;
 
 import type { APIRoute } from "astro";
 
+import { makeExcerpt } from "../../lib/excerpt.ts";
+
 /**
  * Daftar artikel untuk konsumen ringan (beranda, jelajah, pencarian, tersimpan).
  *
@@ -27,15 +29,7 @@ const SLIM_COLUMNS =
 const MAX_LIMIT = 1000;
 const DEFAULT_LIMIT = 50;
 
-const stripMarkdown = (text: string) =>
-  text
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[#>*_`~|]/g, " ")
-    .replace(/^\s*[-+]\s+/gm, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+const stripMarkdown = (text: string) => makeExcerpt(text, 180);
 
 const json = (body: unknown, status: number, cache: string) =>
   new Response(JSON.stringify(body), {

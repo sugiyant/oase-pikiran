@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ArticleCard from "../../components/ArticleCard.astro";
+import { makeExcerpt } from "../../lib/excerpt.ts";
 
 export const prerender = false;
 
@@ -21,9 +22,9 @@ if (db && category) {
     // Adapt D1 rows to match ArticleCard's expected shape (article.data.*)
     articles = results.map((row) => {
       const content = (row.content || "").trim();
+      // Kolom `description` tidak ada di D1 produksi -> excerpt dibersihkan dari markdown
       const description =
-        (row.description || "").trim() ||
-        content.replace(/\s+/g, " ").slice(0, 160);
+        (row.description || "").trim() || makeExcerpt(content, 160);
       const words = content ? content.split(/\s+/).length : 0;
       return {
         slug: row.slug,

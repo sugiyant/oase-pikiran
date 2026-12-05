@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { marked } from "marked";
+import { makeExcerpt } from "../../lib/excerpt.ts";
 
 export const prerender = false;
 
@@ -30,8 +31,13 @@ const sanitizedContent = article.content
   .replace(/^```\s*/i, "")
   .replace(/```\s*$/i, "");
 const htmlContent = marked.parse(sanitizedContent);
+
+// Kolom `description` tidak ada di D1 produksi -> untuk meta description dan
+// paragraf lead, excerpt dibuat dari isi yang sudah dibersihkan dari markdown.
+const pageDescription =
+  String(article.description || "").trim() || makeExcerpt(sanitizedContent, 180);
 ---
-<BaseLayout title={`${article.title} — Oase Pikiran`} description={article.description}>
+<BaseLayout title={`${article.title} — Oase Pikiran`} description={pageDescription}>
   <article class="article">
     <header class="article-header">
       <nav aria-label="Breadcrumb">
@@ -46,7 +52,7 @@ const htmlContent = marked.parse(sanitizedContent);
         </div>
       </div>
       <h1 style="margin-top: 16px;">{article.title}</h1>
-      <p class="lead">{article.description}</p>
+      <p class="lead">{pageDescription}</p>
     </header>
     <div id="toc-container"></div>
     <div id="article-text-content" class="article-body prose" set:html={htmlContent} />
