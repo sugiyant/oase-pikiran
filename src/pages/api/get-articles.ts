@@ -61,6 +61,12 @@ export const GET: APIRoute = async (context) => {
   const rawOffset = Number.parseInt(params.get("offset") || "", 10);
   const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? rawOffset : 0;
 
+  // Jalur "seluruh isi arsip" (6,3 MB, belasan detik) sengaja dibatasi: konsumen
+  // meminta isi per-artikel lewat ?slugs=. Tanpa slugs, full=1 hanya untuk batch kecil.
+  if (full && !slugsParam && limit > 200) {
+    return json({ error: "full=1 tanpa slugs dibatasi limit<=200" }, 400, "no-store");
+  }
+
   const where: string[] = [];
   const binds: unknown[] = [];
 
