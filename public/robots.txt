@@ -6,5 +6,6 @@ Disallow: /api/
 Disallow: /admin
 Disallow: /saved/
 
-# Sitemap (indeks, berisi sitemap halaman + artikel)
+# Sitemap: indeks halaman statis + sitemap artikel/kategori dari D1
 Sitemap: https://op.sugiyanto.com/sitemap-index.xml
+Sitemap: https://op.sugiyanto.com/sitemap-articles.xml
