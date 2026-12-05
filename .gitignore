@@ -10,3 +10,6 @@ coverage/
 
 # Backup files
 *.bak
+
+# Wrangler local state
+.wrangler/

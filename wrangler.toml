@@ -8,6 +8,9 @@ binding = "DB"
 database_name = "oase-pikiran-db"
 database_id = "0507942e-8f35-4653-a8d3-33b69d6a38f2"
 
-[vars]
-BASIC_AUTH_USER = "admin"
-BASIC_AUTH_PASS = "admin"
+# CATATAN KEAMANAN
+# Jangan pernah menaruh kredensial di file ini — repo ini publik.
+# Secret produksi dipasang lewat:
+#   Cloudflare Dashboard → Pages → oase-pikiran → Settings → Variables and Secrets
+#   atau: npx wrangler pages secret put ADMIN_API_TOKEN --project-name oase-pikiran
+# Variabel lokal untuk `astro dev` taruh di `.env` (sudah di-.gitignore).

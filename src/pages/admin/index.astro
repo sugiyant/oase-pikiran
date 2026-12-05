@@ -12,8 +12,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     <div id="login-screen" class="md3-card-dialog">
       <div class="lock-icon">🔒</div>
       <h2>Akses Terbatas</h2>
-      <p class="subtitle">Masukan password admin untuk mengelola draf dan publikasi artikel.</p>
-      <input type="password" id="admin-pass" placeholder="Password Admin" class="form-control" />
+      <p class="subtitle">Masukan token admin untuk mengelola draf dan publikasi artikel.</p>
+      <input type="password" id="admin-pass" placeholder="Admin API Token" class="form-control" autocomplete="current-password" />
       <button class="md3-btn-filled full-width" onclick="checkPass()">Masuk Panel</button>
     </div>
 
@@ -26,6 +26,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         </div>
         <button class="md3-btn-filled" onclick="openNewModal()">
           <span>+ Tulis Manual</span>
+        </button>
+        <button class="md3-btn-filled" onclick="logout()" title="Hapus token dari browser ini">
+          <span>Keluar</span>
         </button>
       </div>
 
@@ -180,17 +183,74 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     // Removed hardcoded fallback secret for security compliance
 
     let loginAttempts = 0;
-    function checkPass() {
-      // Bypass password check per user request, direct entry
-      localStorage.setItem('oase-admin-pass', 'bypassed');
+
+    // Login sungguhan: token disimpan di localStorage, lalu DIVERIFIKASI ke server
+    // sebelum dashboard dibuka. Tidak ada bypass sisi-klien lagi.
+    async function checkPass() {
+      const input = document.getElementById('admin-pass');
+      const token = (input.value || '').trim();
+      if (!token) {
+        alert('Token admin wajib diisi.');
+        return;
+      }
+
+      localStorage.setItem('oase-admin-pass', token);
+      const status = await verifyToken();
+
+      if (status === 401) {
+        localStorage.removeItem('oase-admin-pass');
+        loginAttempts += 1;
+        alert(`Token ditolak server (401). Percobaan ke-${loginAttempts}.`);
+        return;
+      }
+      if (status === 500) {
+        localStorage.removeItem('oase-admin-pass');
+        alert('Server menolak: secret ADMIN_API_TOKEN belum dipasang atau terlalu lemah. Set secret di Cloudflare Pages, lalu coba lagi.');
+        return;
+      }
+      if (status === 0) {
+        localStorage.removeItem('oase-admin-pass');
+        alert('Tidak bisa menghubungi server. Cek koneksi lalu ulangi.');
+        return;
+      }
+
+      showDashboard();
+    }
+
+    // Kirim action yang tidak valid: 400 = token diterima, 401 = ditolak, 500 = server salah konfigurasi.
+    async function verifyToken() {
+      try {
+        const res = await fetch('/api/admin', {
+          method: 'POST',
+          headers: await getAuthHeaders(),
+          body: JSON.stringify({ action: '__verifikasi_token__' })
+        });
+        return res.status;
+      } catch {
+        return 0;
+      }
+    }
+
+    function showDashboard() {
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('admin-dashboard').style.display = 'block';
     }
 
-    // Auto bypass
+    function logout() {
+      localStorage.removeItem('oase-admin-pass');
+      location.reload();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('login-screen').style.display = 'none';
-      document.getElementById('admin-dashboard').style.display = 'block';
+      if (localStorage.getItem('oase-admin-pass')) {
+        showDashboard();
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') {
+        checkPass();
+      }
     });
 
     async function getAuthToken() {
