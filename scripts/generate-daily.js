@@ -23,6 +23,8 @@ let published=0;
 
 for(const idea of candidates){
   const slug=slugify(idea.title);
+  // Slug kosong/aneh -> jangan pernah dipakai jadi nama file.
+  if(!/^[a-z0-9][a-z0-9-]{0,89}$/.test(slug)){console.log(`Skip invalid slug: "${slug}"`);continue;}
 
   // 2. WRITER
   const article=await generateText(`Write a "Mental Nutrition" article in Bahasa Indonesia. Title: ${idea.title}. Category: ${idea.category}. Angle: ${idea.angle}. Length: 750-900 words. Use Markdown. Reflective question at the end.`,{temperature:.65});

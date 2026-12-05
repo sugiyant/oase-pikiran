@@ -1,4 +1,5 @@
 import fs from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { generateJSON, generateText } from "./lib/ai.js";
 import { slugify } from "./lib/text.js";
@@ -56,6 +57,9 @@ async function run() {
       `);
 
       const slug = slugify(idea.title);
+      // Slug WAJIB bersih: hanya a-z 0-9 -, tidak boleh kosong. Mencegah nama file
+      // aneh hasil slugify gagal (judul non-latin / penuh simbol).
+      if (!/^[a-z0-9][a-z0-9-]{0,89}$/.test(slug)) { console.log(`Skip invalid slug: "${slug}"`); continue; }
       if (existingSlugs.has(slug)) { console.log(`Skip exact slug`); continue; }
       if (hasSemanticDuplicate(idea.title, existingTitles)) { console.log(`Skip semantic dup`); continue; }
 
@@ -67,7 +71,8 @@ async function run() {
 
       const sqlQuery = `INSERT INTO articles (slug, title, category, content, status, impact_score, created_at, published_at) VALUES ('${slug}', '${escapedTitle}', '${cat}', '${escapedContent}', 'published', 9, '${now}', '${now}');`;
       
-      const tempFile = path.join(process.cwd(), `tmp_daily_${slug}.sql`);
+      // Temp file SELALU di direktori sistem, tidak pernah di root repo.
+      const tempFile = path.join(os.tmpdir(), `tmp_daily_${slug}.sql`);
       await fs.writeFile(tempFile, sqlQuery, 'utf8');
 
       execSync(`npx wrangler d1 execute oase-pikiran-db --remote --file="${tempFile}"`, { stdio: 'inherit' });
