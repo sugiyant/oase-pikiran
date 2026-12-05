@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+# Endpoint API, panel admin, dan halaman tersimpan tidak perlu diindeks.
+Disallow: /api/
+Disallow: /admin
+Disallow: /saved/
+
+# Sitemap (indeks, berisi sitemap halaman + artikel)
+Sitemap: https://op.sugiyanto.com/sitemap-index.xml

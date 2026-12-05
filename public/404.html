@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halaman tidak ditemukan — Oase Pikiran</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Alamat yang Anda tuju tidak ada. Kembali ke beranda atau telusuri arsip Oase Pikiran." />
+    <link rel="icon" href="/favicon.svg" />
+    <style>
+      :root {
+        --bg: #fafdfa;
+        --fg: #1b1c1a;
+        --muted: #5c615c;
+        --accent: #3f6b4a;
+        --card: #eef3ee;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12140f;
+          --fg: #e4e6df;
+          --muted: #a5aa9f;
+          --accent: #9ec9a8;
+          --card: #1d211a;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1.25rem;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+      }
+      main { max-width: 34rem; }
+      .eyebrow {
+        font-size: 0.75rem;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin: 0 0 0.5rem;
+      }
+      h1 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; margin: 0 0 1rem; }
+      p { color: var(--muted); margin: 0 0 1.25rem; }
+      .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+      a {
+        display: inline-block;
+        padding: 0.6rem 1.1rem;
+        border-radius: 999px;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+      a.primary { background: var(--accent); color: var(--bg); }
+      a.tonal { background: var(--card); color: var(--fg); border-color: var(--muted); }
+      footer { margin-top: 2.5rem; font-size: 0.85rem; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">404</p>
+      <h1>Halaman ini tidak ada.</h1>
+      <p>
+        Alamat yang Anda tuju tidak ditemukan di Oase Pikiran. Mungkin tautannya salah
+        ketik, atau artikelnya sudah dipindahkan.
+      </p>
+      <div class="actions">
+        <a class="primary" href="/">Ke beranda</a>
+        <a class="tonal" href="/explore/">Jelajah artikel</a>
+        <a class="tonal" href="/archive/">Lihat arsip</a>
+        <a class="tonal" href="/search/">Cari</a>
+      </div>
+      <footer>Oase Pikiran — Saring Kebisingan. Tumbuhkan Kedamaian.</footer>
+    </main>
+  </body>
+</html>
